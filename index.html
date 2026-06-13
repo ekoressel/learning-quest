@@ -383,6 +383,12 @@
   .coinsvg{ width:100%; height:auto; display:block; filter:drop-shadow(0 4px 5px rgba(0,0,0,.22)); }
   .coinimg{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:50%; display:block;
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.28)); user-select:none; -webkit-user-select:none; }
+  /* real-coin icon on the map node + game title */
+  .emoji-img{ width:62px; height:62px; border-radius:50%; object-fit:cover;
+    box-shadow:0 0 0 3px rgba(255,255,255,.75), 0 2px 4px rgba(0,0,0,.25); }
+  .circle.current .emoji-img{ width:74px; height:74px; }
+  .title-coin{ height:1.05em; width:1.05em; border-radius:50%; object-fit:cover; vertical-align:-0.18em;
+    box-shadow:0 0 0 2px rgba(255,255,255,.7), 0 1px 3px rgba(0,0,0,.25); }
   .coinplus{ font-size:clamp(34px,8vw,56px); font-weight:700; color:var(--orange); }
 
   /* ===== STICKER SCENE ===== */
@@ -525,7 +531,7 @@
     <!-- COUNT THE COINS -->
     <section class="screen" id="coins">
       <div class="navrow"><button class="backbtn" data-go="home">🏠 Map</button></div>
-      <h2 class="screen-title">🪙 Count the Coins</h2>
+      <h2 class="screen-title"><img class="title-coin" src="coin-quarter.jpg" alt=""> Count the Coins</h2>
       <div class="progress" id="coinsDots"></div>
       <div class="gamecard">
         <div class="prompt"><span id="coinsPrompt">How many cents?</span><button class="replaybtn" data-replay aria-label="Hear again">🔁</button></div>
@@ -915,7 +921,7 @@ const GAMES = [
   {id:'clock',    emoji:'🕐',  label:'What Time?',     color:'#ff7a3c', ring:'#ffd0a8'},
   {id:'sentence', emoji:'🐱',  label:'Read & Build',   color:'#4cc9f0', ring:'#c3edff'},
   {id:'math',     emoji:'➕',  label:'Add & Take Away',color:'#3fc46f', ring:'#bff0cf'},
-  {id:'coins',    emoji:'🪙',  label:'Count the Coins',color:'#9b5de5', ring:'#e2cdfa'},
+  {id:'coins',    emoji:'🪙',  img:'coin-quarter.jpg', label:'Count the Coins',color:'#9b5de5', ring:'#e2cdfa'},
 ];
 const TREASURE = {id:'treasure', emoji:'🎁', label:'Treasure!', color:'#ffc233', ring:'#ffe9a8'};
 const TRAIL_TIPS = {
@@ -986,7 +992,7 @@ function renderTrail(){
     const pillTxt = (!isGame) ? 'Open me!' : 'You are here';
     st.innerHTML =
       `<button class="${cls}" aria-label="${n.label}">
-         <span class="emoji">${n.emoji}</span>
+         ${n.img ? `<img class="emoji-img" src="${n.img}" alt="">` : `<span class="emoji">${n.emoji}</span>`}
          ${current ? '<span class="pulse"></span>' : ''}
          ${locked ? '<span class="lockbadge">🔒</span>' : ''}
        </button>

@@ -51,6 +51,7 @@ part is Supabase, below.
    - `manifest.webmanifest`
    - `sw.js`
    - `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`
+   - `coin-penny.jpg`, `coin-nickel.jpg`, `coin-dime.jpg`, `coin-quarter.jpg`
    - `supabase.sql`, `README.md` (optional but nice)
 
    *(You can skip `make-icons.js` — it was only used to draw the app icon.)*

@@ -96,6 +96,7 @@ Everything here is free. Take it one part at a time.
    - `icon-192.png`
    - `icon-512.png`
    - `apple-touch-icon.png`
+   - `coin-penny.jpg`, `coin-nickel.jpg`, `coin-dime.jpg`, `coin-quarter.jpg`
 
    (You can also include `supabase.sql`, `README.md`, `SETUP-GUIDE.md` — optional. You can skip `make-icons.js`.)
 7. **Drag all selected files** into the GitHub upload box (the area that says "Drag files here").
