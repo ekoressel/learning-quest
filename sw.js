@@ -1,13 +1,17 @@
 /* Learning Quest service worker — offline support.
    Bump CACHE when you change the app so devices pick up the new version. */
-const CACHE = 'learning-quest-v1';
+const CACHE = 'learning-quest-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './coin-penny.jpg',
+  './coin-nickel.jpg',
+  './coin-dime.jpg',
+  './coin-quarter.jpg'
 ];
 
 self.addEventListener('install', (e) => {

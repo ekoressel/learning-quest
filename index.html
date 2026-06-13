@@ -377,11 +377,12 @@
   .checkbtn:disabled{ opacity:.6; }
 
   /* ===== COINS GAME ===== */
-  .coinrow{ display:flex; align-items:center; gap:clamp(8px,3vw,24px); justify-content:center; flex-wrap:wrap; }
-  .coin{ width:clamp(92px,24vw,134px); animation:pop .35s ease backwards; }
+  .coinrow{ display:flex; align-items:center; gap:clamp(8px,3vw,24px); justify-content:center; flex-wrap:wrap;
+    --coinmax:clamp(96px,25vw,140px); } /* quarter = full size; others scale down by real-coin ratio */
+  .coin{ animation:pop .35s ease backwards; } /* width is set inline per coin (relative sizes) */
   .coinsvg{ width:100%; height:auto; display:block; filter:drop-shadow(0 4px 5px rgba(0,0,0,.22)); }
-  .coinval{ font-family:'Fredoka',sans-serif; font-weight:700; font-size:27px; fill:#2c2340; }
-  .coinname{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; fill:#4a3d66; letter-spacing:1px; }
+  .coinimg{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:50%; display:block;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.28)); user-select:none; -webkit-user-select:none; }
   .coinplus{ font-size:clamp(34px,8vw,56px); font-weight:700; color:var(--orange); }
 
   /* ===== STICKER SCENE ===== */
@@ -1327,22 +1328,56 @@ function makeSubGroup(a,b,obj){
 /* ============================================================
    GAME 4 — COUNT THE COINS (add up two coins)
    ============================================================ */
+// Real US coins: relative size (dime<penny<nickel<quarter), metal color, president profile.
 const COIN_TYPES = {
-  penny:  {v:1,  name:'penny',   color:'#d28a4e', edge:'#a8662f'},
-  nickel: {v:5,  name:'nickel',  color:'#c2c5cc', edge:'#9097a0'},
-  dime:   {v:10, name:'dime',    color:'#cdd0d7', edge:'#a0a4ad'},
-  quarter:{v:25, name:'quarter', color:'#c0c4cb', edge:'#9499a2'},
+  penny:   {v:1,  name:'penny',   pres:'LINCOLN',    metal:'copper', ratio:0.785, dir:'right', feat:'beard',    reeded:false},
+  nickel:  {v:5,  name:'nickel',  pres:'JEFFERSON',  metal:'silver', ratio:0.874, dir:'left',  feat:'ponytail', reeded:false},
+  dime:    {v:10, name:'dime',    pres:'ROOSEVELT',  metal:'silver', ratio:0.738, dir:'left',  feat:'short',    reeded:true},
+  quarter: {v:25, name:'quarter', pres:'WASHINGTON', metal:'silver', ratio:1.0,   dir:'left',  feat:'wig',      reeded:true},
+};
+const METALS = {
+  copper:{ lite:'#f3c894', mid:'#cf8a4a', dark:'#9c5a24', rim:'#854a1d', relief:'#8a4f1f', hi:'#f7d6a6' },
+  silver:{ lite:'#f6f8fa', mid:'#c4c9d1', dark:'#969ca7', rim:'#82888f', relief:'#8b919b', hi:'#ffffff' },
 };
 let coinsRound=0; const COINS_TOTAL=6; const coinsHist=[];
+
+// a left-facing profile bust (head + shoulders) drawn in the coin's relief color
+function bustSVG(feat, relief, hi){
+  let s = `<path d="M54,22 C46,21 39,26 37,34 L36,40 L31,45 L36,47 L35,49 L37,52 L40,56 L44,60 L46,66 L46,70 L26,92 L80,92 L60,70 L60,64 C66,58 68,46 67,38 C66,28 62,22 54,22 Z" fill="${relief}" stroke="${relief}" stroke-width="0.5"/>`;
+  if(feat==='beard')    s += `<path d="M37,51 L40,56 L44,61 L43,69 L34,67 L32,57 Z" fill="${relief}"/>`;
+  if(feat==='wig')      s += `<circle cx="64" cy="40" r="4.2" fill="${relief}"/><circle cx="66.5" cy="48" r="4.4" fill="${relief}"/><circle cx="63" cy="56" r="3.8" fill="${relief}"/>`;
+  if(feat==='ponytail') s += `<path d="M60,62 Q73,64 69,79 Q60,74 59,66 Z" fill="${relief}"/>`;
+  s += `<path d="M40,34 C38,40 39,46 42,50" stroke="${hi}" stroke-width="1.3" fill="none" opacity="0.45" stroke-linecap="round"/>`;
+  return s;
+}
+// drawn-coin fallback (used only if the real photo can't load, e.g. very first offline open)
+function fallbackCoinSVG(type){
+  const t=COIN_TYPES[type], m=METALS[t.metal], id=type;
+  let reed='';
+  if(t.reeded){ for(let i=0;i<46;i++){ const a=i/46*2*Math.PI; const x1=50+44.5*Math.cos(a), y1=50+44.5*Math.sin(a), x2=50+48*Math.cos(a), y2=50+48*Math.sin(a); reed+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${m.rim}" stroke-width="1.3"/>`; } }
+  const bust = (t.dir==='right')
+    ? `<g transform="translate(100,0) scale(-1,1)">${bustSVG(t.feat, m.relief, m.hi)}</g>`
+    : bustSVG(t.feat, m.relief, m.hi);
+  return `<svg viewBox="0 0 100 100" class="coinsvg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="g-${id}" cx="40%" cy="36%" r="68%">
+        <stop offset="0" stop-color="${m.lite}"/><stop offset="0.62" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.dark}"/>
+      </radialGradient>
+    </defs>
+    ${reed}
+    <circle cx="50" cy="50" r="46" fill="url(#g-${id})" stroke="${m.rim}" stroke-width="3.5"/>
+    ${bust}
+  </svg>`;
+}
 function coinEl(type){
   const t=COIN_TYPES[type];
   const wrap=document.createElement('div'); wrap.className='coin';
-  wrap.innerHTML=`<svg viewBox="0 0 100 100" class="coinsvg" xmlns="http://www.w3.org/2000/svg">
-     <circle cx="50" cy="50" r="46" fill="${t.color}" stroke="${t.edge}" stroke-width="5"/>
-     <circle cx="50" cy="50" r="39" fill="none" stroke="${t.edge}" stroke-width="2" opacity="0.5"/>
-     <text x="50" y="45" text-anchor="middle" dominant-baseline="central" class="coinval">${t.v}¢</text>
-     <text x="50" y="65" text-anchor="middle" dominant-baseline="central" class="coinname">${t.name.toUpperCase()}</text>
-   </svg>`;
+  wrap.style.width = `calc(var(--coinmax) * ${t.ratio})`;
+  wrap.title = t.name;
+  const img=document.createElement('img');
+  img.className='coinimg'; img.alt=t.name; img.src='coin-'+type+'.jpg'; img.draggable=false;
+  img.onerror=()=>{ wrap.innerHTML = fallbackCoinSVG(type); }; // graceful fallback to a drawn coin
+  wrap.appendChild(img);
   return wrap;
 }
 function startCoins(){ coinsRound=0; runMistakes=0; nextCoins(); }
