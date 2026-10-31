@@ -1,6 +1,6 @@
 /* Learning Quest service worker — offline support.
    Bump CACHE when you change the app so devices pick up the new version. */
-const CACHE = 'learning-quest-v7';
+const CACHE = 'learning-quest-v8';
 const ASSETS = [
   './',
   './index.html',
